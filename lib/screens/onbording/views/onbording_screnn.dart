@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:shop/components/dot_indicators.dart';
 import 'package:shop/constants.dart';
 import 'package:shop/route/route_constants.dart';
+import 'package:shop/services/store_config_service.dart';
 
 import 'components/onbording_content.dart';
 
@@ -42,7 +43,7 @@ class _OnBordingScreenState extends State<OnBordingScreen> {
       imageDarkTheme: "assets/Illustration/Illustration_darkTheme_3.png",
       title: "Package tracking",
       description:
-          "In particular, Shoplon can pack your orders, and help you seamlessly manage your shipments.",
+          "يمكنك تتبع طلباتك وإدارة شحناتك بسهولة عبر ${StoreConfigService.current.name}.",
     ),
     Onbord(
       image: "assets/Illustration/Illustration-4.png",

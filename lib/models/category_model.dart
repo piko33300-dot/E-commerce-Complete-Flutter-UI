@@ -1,3 +1,5 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 class CategoryModel {
   final String title;
   final String? image, svgSrc;
@@ -9,6 +11,21 @@ class CategoryModel {
     this.svgSrc,
     this.subCategories,
   });
+}
+
+Future<List<CategoryModel>> fetchCategories() async {
+  final rows = await Supabase.instance.client
+      .from('categories')
+      .select()
+      .eq('is_active', true)
+      .order('sort_order');
+
+  return rows
+      .map<CategoryModel>((row) => CategoryModel(
+            title: row['title'] as String,
+            image: row['image_url'] as String?,
+          ))
+      .toList();
 }
 
 final List<CategoryModel> demoCategoriesWithImage = [

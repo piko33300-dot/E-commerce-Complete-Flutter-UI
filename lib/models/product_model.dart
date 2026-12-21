@@ -1,20 +1,63 @@
-// For demo only
 import 'package:shop/constants.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ProductModel {
-  final String image, brandName, title;
+  final String id, image, brandName, title, description;
   final double price;
   final double? priceAfetDiscount;
   final int? dicountpercent;
+  final int stock;
 
   ProductModel({
+    this.id = '',
     required this.image,
     required this.brandName,
     required this.title,
+    this.description = '',
     required this.price,
     this.priceAfetDiscount,
     this.dicountpercent,
+    this.stock = 0,
   });
+
+  factory ProductModel.fromMap(Map<String, dynamic> map) {
+    final price = (map['price'] as num).toDouble();
+    final compareAtPrice = map['compare_at_price'] as num?;
+    final discount = compareAtPrice != null && compareAtPrice > price
+        ? (((compareAtPrice - price) / compareAtPrice) * 100).round()
+        : null;
+
+    return ProductModel(
+      id: map['id'].toString(),
+      image: (map['image_url'] as String?)?.trim().isNotEmpty == true
+          ? map['image_url'] as String
+          : productDemoImg1,
+      brandName: (map['brand'] as String?) ?? '',
+      title: map['title'] as String,
+      description: (map['description'] as String?) ?? '',
+      price: price,
+      priceAfetDiscount: compareAtPrice?.toDouble(),
+      dicountpercent: discount,
+      stock: (map['stock'] as num?)?.toInt() ?? 0,
+    );
+  }
+}
+
+Future<List<ProductModel>> fetchProducts({String? category}) async {
+  var query = Supabase.instance.client
+      .from('products')
+      .select()
+      .eq('is_active', true)
+      .order('created_at', ascending: false);
+
+  if (category != null && category.isNotEmpty) {
+    query = query.eq('category', category);
+  }
+
+  final rows = await query;
+  return rows
+      .map<ProductModel>((row) => ProductModel.fromMap(row))
+      .toList();
 }
 
 List<ProductModel> demoPopularProducts = [

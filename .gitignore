@@ -39,5 +39,11 @@ app.*.symbols
 # Obfuscation related
 app.*.map.json
 
+# Secrets and local build configuration
+*.jks
+*.keystore
+key.properties
+android/key.properties
+
 # Exceptions to above rules.
 !/packages/flutter_tools/test/data/dart_dependencies_test/**/.packages

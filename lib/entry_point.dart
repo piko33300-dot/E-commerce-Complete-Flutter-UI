@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shop/constants.dart';
 import 'package:shop/route/screen_export.dart';
+import 'package:shop/services/store_config_service.dart';
 
 class EntryPoint extends StatefulWidget {
   const EntryPoint({super.key});
@@ -45,13 +46,20 @@ class _EntryPointState extends State<EntryPoint> {
         leading: const SizedBox(),
         leadingWidth: 0,
         centerTitle: false,
-        title: SvgPicture.asset(
-          "assets/logo/Shoplon.svg",
-          colorFilter: ColorFilter.mode(
-              Theme.of(context).iconTheme.color!, BlendMode.srcIn),
-          height: 20,
-          width: 100,
-        ),
+        title: StoreConfigService.current.logoUrl?.isNotEmpty == true
+            ? Image.network(
+                StoreConfigService.current.logoUrl!,
+                height: 32,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => Text(
+                  StoreConfigService.current.name,
+                  style: Theme.of(context).appBarTheme.titleTextStyle,
+                ),
+              )
+            : Text(
+                StoreConfigService.current.name,
+                style: Theme.of(context).appBarTheme.titleTextStyle,
+              ),
         actions: [
           IconButton(
             onPressed: () {

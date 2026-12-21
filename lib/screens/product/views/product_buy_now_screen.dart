@@ -7,6 +7,8 @@ import 'package:shop/screens/product/views/added_to_cart_message_screen.dart';
 import 'package:shop/screens/product/views/components/product_list_tile.dart';
 import 'package:shop/screens/product/views/location_permission_store_availability_screen.dart';
 import 'package:shop/screens/product/views/size_guide_screen.dart';
+import 'package:shop/models/product_model.dart';
+import 'package:shop/services/cart_service.dart';
 
 import '../../../constants.dart';
 import 'components/product_quantity.dart';
@@ -15,26 +17,43 @@ import 'components/selected_size.dart';
 import 'components/unit_price.dart';
 
 class ProductBuyNowScreen extends StatefulWidget {
-  const ProductBuyNowScreen({super.key});
+  const ProductBuyNowScreen({super.key, this.product});
+
+  final ProductModel? product;
 
   @override
   _ProductBuyNowScreenState createState() => _ProductBuyNowScreenState();
 }
 
 class _ProductBuyNowScreenState extends State<ProductBuyNowScreen> {
+  int _quantity = 1;
+
   @override
   Widget build(BuildContext context) {
+    final product = widget.product;
+    final price = product?.priceAfetDiscount ?? product?.price ?? 269.4;
+
     return Scaffold(
       bottomNavigationBar: CartButton(
-        price: 269.4,
+        price: price * _quantity,
         title: "Add to cart",
         subTitle: "Total price",
-        press: () {
-          customModalBottomSheet(
-            context,
-            isDismissible: false,
-            child: const AddedToCartMessageScreen(),
-          );
+        press: () async {
+          if (product == null) return;
+          try {
+            await CartService.setQuantity(product.id, _quantity);
+            if (!mounted) return;
+            customModalBottomSheet(
+              context,
+              isDismissible: false,
+              child: const AddedToCartMessageScreen(),
+            );
+          } catch (_) {
+            if (!mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('تعذر إضافة المنتج للسلة')),
+            );
+          }
         },
       ),
       body: Column(
@@ -47,7 +66,7 @@ class _ProductBuyNowScreenState extends State<ProductBuyNowScreen> {
               children: [
                 const BackButton(),
                 Text(
-                  "Sleeveless Ruffle",
+                  widget.product?.title ?? "Sleeveless Ruffle",
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
                 IconButton(
@@ -61,12 +80,15 @@ class _ProductBuyNowScreenState extends State<ProductBuyNowScreen> {
           Expanded(
             child: CustomScrollView(
               slivers: [
-                const SliverToBoxAdapter(
+                SliverToBoxAdapter(
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: defaultPadding),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: defaultPadding),
                     child: AspectRatio(
                       aspectRatio: 1.05,
-                      child: NetworkImageWithLoader(productDemoImg1),
+                      child: NetworkImageWithLoader(
+                        widget.product?.image ?? productDemoImg1,
+                      ),
                     ),
                   ),
                 ),
@@ -76,16 +98,23 @@ class _ProductBuyNowScreenState extends State<ProductBuyNowScreen> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: UnitPrice(
-                            price: 145,
-                            priceAfterDiscount: 134.7,
+                            price: widget.product?.price ?? 145,
+                            priceAfterDiscount:
+                                widget.product?.priceAfetDiscount,
                           ),
                         ),
                         ProductQuantity(
-                          numOfItem: 2,
-                          onIncrement: () {},
-                          onDecrement: () {},
+                          numOfItem: _quantity,
+                          onIncrement: () {
+                            setState(() => _quantity++);
+                          },
+                          onDecrement: () {
+                            if (_quantity > 1) {
+                              setState(() => _quantity--);
+                            }
+                          },
                         ),
                       ],
                     ),

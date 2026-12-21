@@ -32,13 +32,32 @@ class DiscoverScreen extends StatelessWidget {
             //   child: DiscoverCategoriesSkelton(),
             // ),
             Expanded(
-              child: ListView.builder(
-                itemCount: demoCategories.length,
-                itemBuilder: (context, index) => ExpansionCategory(
-                  svgSrc: demoCategories[index].svgSrc!,
-                  title: demoCategories[index].title,
-                  subCategory: demoCategories[index].subCategories!,
-                ),
+              child: FutureBuilder<List<CategoryModel>>(
+                future: fetchCategories(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (snapshot.hasError) {
+                    return const Center(child: Text('تعذر تحميل الفئات'));
+                  }
+                  final categories = snapshot.data ?? [];
+                  if (categories.isEmpty) {
+                    return const Center(child: Text('لا توجد فئات'));
+                  }
+                  return ListView.builder(
+                    itemCount: categories.length,
+                    itemBuilder: (context, index) => ListTile(
+                      leading: categories[index].image != null
+                          ? CircleAvatar(
+                              backgroundImage:
+                                  NetworkImage(categories[index].image!),
+                            )
+                          : const Icon(Icons.category_outlined),
+                      title: Text(categories[index].title),
+                    ),
+                  );
+                },
               ),
             )
           ],

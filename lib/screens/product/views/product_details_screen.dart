@@ -6,6 +6,7 @@ import 'package:shop/components/custom_modal_bottom_sheet.dart';
 import 'package:shop/components/product/product_card.dart';
 import 'package:shop/constants.dart';
 import 'package:shop/screens/product/views/product_returns_screen.dart';
+import 'package:shop/models/product_model.dart';
 
 import 'package:shop/route/screen_export.dart';
 
@@ -17,21 +18,36 @@ import '../../../components/review_card.dart';
 import 'product_buy_now_screen.dart';
 
 class ProductDetailsScreen extends StatelessWidget {
-  const ProductDetailsScreen({super.key, this.isProductAvailable = true});
+  const ProductDetailsScreen({
+    super.key,
+    this.isProductAvailable = true,
+    this.product,
+  });
 
   final bool isProductAvailable;
+  final ProductModel? product;
 
   @override
   Widget build(BuildContext context) {
+    final selectedProduct = product;
+    final available = selectedProduct?.stock != null
+        ? selectedProduct!.stock > 0
+        : isProductAvailable;
+    final displayPrice =
+        selectedProduct?.priceAfetDiscount ?? selectedProduct?.price ?? 140;
+    final displayImages = selectedProduct != null
+        ? [selectedProduct.image]
+        : const [productDemoImg1, productDemoImg2, productDemoImg3];
+
     return Scaffold(
-      bottomNavigationBar: isProductAvailable
+      bottomNavigationBar: available
           ? CartButton(
-              price: 140,
+              price: displayPrice,
               press: () {
                 customModalBottomSheet(
                   context,
                   height: MediaQuery.of(context).size.height * 0.92,
-                  child: const ProductBuyNowScreen(),
+                  child: ProductBuyNowScreen(product: selectedProduct),
                 );
               },
             )
@@ -56,15 +72,13 @@ class ProductDetailsScreen extends StatelessWidget {
                 ),
               ],
             ),
-            const ProductImages(
-              images: [productDemoImg1, productDemoImg2, productDemoImg3],
-            ),
+            ProductImages(images: displayImages),
             ProductInfo(
-              brand: "LIPSY LONDON",
-              title: "Sleeveless Ruffle",
-              isAvailable: isProductAvailable,
-              description:
-                  "A cool gray cap in soft corduroy. Watch me.' By buying cotton products from Lindex, you’re supporting more responsibly...",
+              brand: selectedProduct?.brandName.toUpperCase() ?? "LIPSY LONDON",
+              title: selectedProduct?.title ?? "Sleeveless Ruffle",
+              isAvailable: available,
+              description: selectedProduct?.description ??
+                  "A cool gray cap in soft corduroy.",
               rating: 4.4,
               numOfReviews: 126,
             ),

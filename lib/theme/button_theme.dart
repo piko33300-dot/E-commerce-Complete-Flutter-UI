@@ -14,6 +14,22 @@ ElevatedButtonThemeData elevatedButtonThemeData = ElevatedButtonThemeData(
   ),
 );
 
+ElevatedButtonThemeData elevatedButtonTheme(Color color) {
+  return ElevatedButtonThemeData(
+    style: ElevatedButton.styleFrom(
+      padding: const EdgeInsets.all(defaultPadding),
+      backgroundColor: color,
+      foregroundColor: Colors.white,
+      minimumSize: const Size(double.infinity, 32),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(
+          Radius.circular(defaultBorderRadious),
+        ),
+      ),
+    ),
+  );
+}
+
 OutlinedButtonThemeData outlinedButtonTheme(
     {Color borderColor = blackColor10}) {
   return OutlinedButtonThemeData(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shop/entry_point.dart';
+import 'package:shop/models/product_model.dart';
 
 import 'screen_export.dart';
 
@@ -131,8 +132,12 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case productDetailsScreenRoute:
       return MaterialPageRoute(
         builder: (context) {
-          bool isProductAvailable = settings.arguments as bool? ?? true;
-          return ProductDetailsScreen(isProductAvailable: isProductAvailable);
+          final arguments = settings.arguments;
+          if (arguments is ProductModel) {
+            return ProductDetailsScreen(product: arguments);
+          }
+          final isAvailable = arguments is bool ? arguments : true;
+          return ProductDetailsScreen(isProductAvailable: isAvailable);
         },
       );
     case productReviewsScreenRoute:
